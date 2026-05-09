@@ -1,1 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="A cinematic birthday celebration for Tia — full of love, memories, and magic." />
+  <title>Happy Birthday, Tia 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
 
+  <style>
+    /* ── Reset & Base ────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: #fff;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #fff;
+      color: #9b59b6;
+      overflow-x: hidden;
+    }
+
+    /* ── Loading Screen ──────────────────────────── */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loading-flower {
+      font-size: 48px;
+      display: inline-block;
+      animation: spin-gentle 2s linear infinite;
+    }
+
+    @keyframes spin-gentle {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-family: 'Lato', sans-serif;
+      font-size: 16px;
+      color: #9b59b6;
+      letter-spacing: 0.05em;
+      font-weight: 300;
+    }
+
+    /* ── SECTION 1: HERO ─────────────────────────── */
+    #hero {
+      position: relative;
+      background: #fff;
+      /* Extra height for scroll scrub — 500vh feels cinematic */
+      height: 500vh;
+    }
+
+    #hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+
+    #bloom-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: sepia(15%) saturate(120%) brightness(105%);
+      pointer-events: none;
+    }
+
+    /* Tia title overlay */
+    #tia-title {
+      position: relative;
+      z-index: 10;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(72px, 22vw, 140px);
+      color: #e056fd;
+      text-shadow:
+        0 0 30px #9b59b6,
+        0 0 60px rgba(224, 86, 253, 0.4),
+        0 0 100px rgba(155, 89, 182, 0.2);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      animation: tia-fade-in 1.8s ease 0.4s forwards;
+      user-select: none;
+    }
+
+    @keyframes tia-fade-in {
+      0%   { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tap prompt at end of bloom */
+    #tap-prompt {
+      position: absolute;
+      bottom: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      color: #9b59b6;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      animation: none;
+      white-space: nowrap;
+    }
+
+    #tap-prompt.visible {
+      opacity: 1;
+      animation: pulse-soft 2s ease-in-out infinite;
+      pointer-events: auto;
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+      50%       { opacity: 1;   transform: translateX(-50%) scale(1.04); }
+    }
+
+    /* ── Both videos share the same fullscreen slot inside #hero-sticky ── */
+    #shake-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: sepia(10%) saturate(115%) brightness(103%);
+      pointer-events: none;
+      opacity: 0;           /* hidden until bloom ends */
+      transition: opacity 0.5s ease;
+    }
+
+    #bloom-video {
+      transition: opacity 0.5s ease;
+    }
+
+    /* ── SECTION 2: MEMORY PETALS ────────────────── */
+    #memory {
+      position: relative;
+      /* Tall enough to scroll into — gives the sticky hero time to swap videos */
+      height: 100vh;
+      background: transparent;
+    }
+
+    /* Photo stack area — overlaid on the fullscreen video */
+    #photo-stack {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .photo-card {
+      position: absolute;
+      width: clamp(160px, 44vw, 220px);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(155, 89, 182, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      /* landing float loop after appear */
+    }
+
+    .photo-card.appeared {
+      animation: float-loop 4s ease-in-out infinite;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: sepia(20%) contrast(105%) brightness(102%);
+    }
+
+    .photo-caption {
+      font-family: 'Lato', sans-serif;
+      font-size: 13px;
+      color: #9b59b6;
+      font-style: italic;
+      text-align: center;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.95);
+      opacity: 0;
+      transition: opacity 0.5s ease 0.3s;
+    }
+
+    .photo-card.appeared .photo-caption {
+      opacity: 1;
+    }
+
+    @keyframes float-loop {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot)); }
+      50%       { transform: translateY(-6px) rotate(var(--rot)); }
+    }
+
+    /* Tap again prompt inside memory section */
+    #memory-tap-prompt {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      color: #9b59b6;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      white-space: nowrap;
+      background: rgba(255,255,255,0.85);
+      padding: 10px 20px;
+      border-radius: 30px;
+      backdrop-filter: blur(6px);
+    }
+
+    #memory-tap-prompt.visible {
+      opacity: 1;
+      animation: pulse-soft2 2s ease-in-out infinite;
+      pointer-events: auto;
+    }
+
+    @keyframes pulse-soft2 {
+      0%, 100% { opacity: 0.75; transform: translateX(-50%) scale(1); }
+      50%       { opacity: 1;   transform: translateX(-50%) scale(1.04); }
+    }
+
+    /* Screen shake */
+    @keyframes screen-shake {
+      0%   { transform: translate(0, 0); }
+      15%  { transform: translate(-5px, 1px); }
+      30%  { transform: translate(5px, -1px); }
+      45%  { transform: translate(-4px, 0); }
+      60%  { transform: translate(4px, 1px); }
+      75%  { transform: translate(-2px, -1px); }
+      90%  { transform: translate(2px, 0); }
+      100% { transform: translate(0, 0); }
+    }
+
+    body.shaking {
+      animation: screen-shake 0.4s ease;
+    }
+
+    /* ── SECTION 3: BIRTHDAY FINALE ──────────────── */
+    #finale {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fdf8ff 0%, #fff 40%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      overflow: hidden;
+    }
+
+    #finale-heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 10vw, 72px);
+      color: #e056fd;
+      text-align: center;
+      line-height: 1.2;
+      text-shadow:
+        0 0 20px #9b59b6,
+        0 0 50px rgba(224, 86, 253, 0.35);
+      animation: glow-pulse 3s ease-in-out infinite;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    #finale-heading.visible { opacity: 1; }
+
+    @keyframes glow-pulse {
+      0%, 100% {
+        text-shadow: 0 0 20px #9b59b6, 0 0 50px rgba(224,86,253,0.35);
+      }
+      50% {
+        text-shadow: 0 0 40px #e056fd, 0 0 90px rgba(224,86,253,0.65), 0 0 130px rgba(155,89,182,0.3);
+      }
+    }
+
+    #finale-sub {
+      font-family: 'Lato', sans-serif;
+      font-size: 18px;
+      color: #9b59b6;
+      margin-top: 28px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.8s;
+      letter-spacing: 0.03em;
+      font-weight: 300;
+    }
+
+    #finale-sub.visible { opacity: 1; }
+
+    /* ── Confetti Canvas ─────────────────────────── */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Finale heading sits above confetti */
+    #finale-content {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ── Loading Screen ───────────────────────────── -->
+  <div id="loading-screen">
+    <span class="loading-flower">🌸</span>
+    <p class="loading-text">Loading Tia's memories...</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 1 — HERO (Scroll Scrub)
+       NOTE: shake-video lives HERE too, same slot.
+  ══════════════════════════════════════════════════ -->
+  <section id="hero">
+    <div id="hero-sticky">
+      <!-- bloom: visible first -->
+      <video
+        id="bloom-video"
+        src="bloom.mp4"
+        muted
+        playsinline
+        preload="auto"
+      ></video>
+
+      <!-- shake: invisible until memory section activates -->
+      <video
+        id="shake-video"
+        src="shake.mp4"
+        muted
+        playsinline
+        preload="auto"
+      ></video>
+
+      <h1 id="tia-title">Tia</h1>
+
+      <p id="tap-prompt">tap the flower 🌸</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 2 — MEMORY PETALS (Tap Based)
+       The video display stays in hero-sticky (fixed/sticky).
+       This section just provides scroll height + tap target.
+  ══════════════════════════════════════════════════ -->
+  <section id="memory"></section>
+
+  <!-- Photo stack: fixed overlay on top of video -->
+  <div id="photo-stack"></div>
+
+  <!-- Tap prompt (fixed, overlays everything) -->
+  <div id="memory-tap-prompt">tap again 🌸</div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION 3 — BIRTHDAY FINALE
+  ══════════════════════════════════════════════════ -->
+  <section id="finale">
+    <canvas id="confetti-canvas"></canvas>
+    <div id="finale-content">
+      <h2 id="finale-heading">Happy Birthday Tia</h2>
+      <p id="finale-sub">Wishing you all the love 💜</p>
+    </div>
+  </section>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ═══════════════════════════════════════════
+       LOADING
+    ═══════════════════════════════════════════ */
+    const loadingScreen = document.getElementById('loading-screen');
+
+    let assetsLoaded = 0;
+    const totalAssets = 2; // bloom + shake videos
+
+    function checkAllLoaded() {
+      assetsLoaded++;
+      if (assetsLoaded >= totalAssets) {
+        // Short grace delay so first frame looks clean
+        setTimeout(() => {
+          loadingScreen.classList.add('hidden');
+        }, 500);
+      }
+    }
+
+    const bloomVideoEl  = document.getElementById('bloom-video');
+    const shakeVideoEl  = document.getElementById('shake-video');
+
+    function onVideoReady(videoEl, cb) {
+      if (videoEl.readyState >= 3) {
+        cb();
+      } else {
+        videoEl.addEventListener('canplaythrough', cb, { once: true });
+        // Fallback timeout in case event doesn't fire
+        setTimeout(cb, 4000);
+      }
+    }
+
+    // Make sure both videos are loaded
+    onVideoReady(bloomVideoEl, checkAllLoaded);
+    onVideoReady(shakeVideoEl, checkAllLoaded);
+
+    // Also images — preload them
+    const photos = [
+      { src: 'photo1.jpeg', caption: 'Every story has a beginning 🌸' },
+      { src: 'photo2.jpeg', caption: 'Love that surrounds you 💜' },
+      { src: 'photo3.jpeg', caption: 'Beautiful inside and out ✨' },
+      { src: 'photo4.jpeg', caption: 'Radiant as always 🌷' },
+      { src: 'photo5.jpeg', caption: 'Pure joy, pure you 💫' },
+      { src: 'photo6.jpeg', caption: 'Here\'s to you, Tia 🎀' },
+    ];
+
+    photos.forEach(p => {
+      const img = new Image();
+      img.src = p.src;
+    });
+
+    /* ═══════════════════════════════════════════
+       SECTION 1 — HERO SCROLL SCRUB
+    ═══════════════════════════════════════════ */
+    const heroSection  = document.getElementById('hero');
+    const tapPromptEl  = document.getElementById('tap-prompt');
+    let bloomDuration  = 0;
+    let scrubEnabled   = false;
+
+    bloomVideoEl.addEventListener('loadedmetadata', () => {
+      bloomDuration = bloomVideoEl.duration || 8;
+      scrubEnabled  = true;
+    });
+
+    // Also try immediately
+    if (bloomVideoEl.readyState >= 1) {
+      bloomDuration = bloomVideoEl.duration || 8;
+      scrubEnabled  = true;
+    }
+
+    function updateBloomScrub() {
+      if (!scrubEnabled) return;
+
+      const heroRect    = heroSection.getBoundingClientRect();
+      const heroHeight  = heroSection.offsetHeight;
+      const scrolled    = -heroRect.top;
+      // scrolled goes from 0 (top) to heroHeight - windowHeight (bottom)
+      const scrollRange = heroHeight - window.innerHeight;
+      const progress    = Math.max(0, Math.min(1, scrolled / scrollRange));
+
+      bloomVideoEl.currentTime = progress * bloomDuration;
+
+      // Show "tap the flower" when we've nearly finished the bloom video
+      if (progress >= 0.97) {
+        tapPromptEl.classList.add('visible');
+      } else {
+        tapPromptEl.classList.remove('visible');
+      }
+    }
+
+    window.addEventListener('scroll', updateBloomScrub, { passive: true });
+
+    /* ═══════════════════════════════════════════
+       SECTION 2 — MEMORY PETALS (TAP MECHANIC)
+    ═══════════════════════════════════════════ */
+    const memorySection   = document.getElementById('memory');
+    const photoStack      = document.getElementById('photo-stack');
+    const memoryTapPrompt = document.getElementById('memory-tap-prompt');
+
+    const SEGMENT_DURATION = 8 / 6;    // ≈ 1.333 s per tap
+    const TOTAL_TAPS       = 6;
+
+    let currentTap    = 0;    // how many taps have happened (0–6)
+    let photosShown   = 0;    // how many photos have been placed (0–6)
+    let tapLocked     = true; // locked until memory section activates
+    let segmentActive = false;// true while a segment is playing
+
+    // Positions for 6 photos — cascading, offset so all are visible
+    const photoPositions = [
+      { top: '10vh',  left: '4%',  rot: '-3deg' },
+      { top: '10vh',  left: '52%', rot:  '4deg' },
+      { top: '36vh',  left: '6%',  rot:  '2deg' },
+      { top: '36vh',  left: '50%', rot: '-4deg' },
+      { top: '62vh',  left: '5%',  rot:  '5deg' },
+      { top: '62vh',  left: '51%', rot: '-2deg' },
+    ];
+
+    function doShake() {
+      document.body.classList.remove('shaking');
+      void document.body.offsetWidth; // force reflow
+      document.body.classList.add('shaking');
+      document.body.addEventListener('animationend', () => {
+        document.body.classList.remove('shaking');
+      }, { once: true });
+    }
+
+    function floatInPhoto(index) {
+      // Safety: never show same photo twice
+      if (index !== photosShown) return;
+      photosShown++;
+
+      const { src, caption } = photos[index];
+      const pos = photoPositions[index];
+
+      const card = document.createElement('div');
+      card.className = 'photo-card';
+      card.style.top  = pos.top;
+      card.style.left = pos.left;
+      card.style.setProperty('--rot', pos.rot);
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = caption;
+
+      const cap = document.createElement('p');
+      cap.className = 'photo-caption';
+      cap.textContent = caption;
+
+      card.appendChild(img);
+      card.appendChild(cap);
+      photoStack.appendChild(card);
+
+      // Start offscreen below
+      card.style.transform  = `translateY(140px) rotate(${pos.rot})`;
+      card.style.opacity    = '0';
+      card.style.transition = 'none';
+
+      // Double-rAF guarantees the starting style is painted before transition
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          card.style.transition = 'transform 1200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 800ms ease';
+          card.style.transform  = `translateY(0px) rotate(${pos.rot})`;
+          card.style.opacity    = '1';
+
+          // Switch to CSS float-loop after the rise is done
+          setTimeout(() => {
+            card.classList.add('appeared');
+            card.style.transition = '';
+            card.style.transform  = '';
+          }, 1260);
+        });
+      });
+    }
+
+    function setMemoryPrompt() {
+      if (currentTap === 0) {
+        memoryTapPrompt.textContent = 'tap the flower 🌸';
+      } else if (currentTap >= TOTAL_TAPS) {
+        memoryTapPrompt.textContent = 'scroll down ↓';
+      } else {
+        memoryTapPrompt.textContent = 'tap again 🌸';
+      }
+      memoryTapPrompt.classList.add('visible');
+    }
+
+    function hideMemoryPrompt() {
+      memoryTapPrompt.classList.remove('visible');
+    }
+
+    /* ── Core tap handler ── */
+    function handleTap() {
+      if (tapLocked)      return;  // not active yet
+      if (segmentActive)  return;  // already playing — ignore extra taps
+      if (currentTap >= TOTAL_TAPS) return;
+
+      hideMemoryPrompt();
+      segmentActive = true;
+
+      const segIndex  = currentTap;          // 0 … 5
+      const startTime = segIndex * SEGMENT_DURATION;
+      const endTime   = segIndex === TOTAL_TAPS - 1
+                          ? (shakeVideoEl.duration || 8)
+                          : (segIndex + 1) * SEGMENT_DURATION;
+
+      currentTap++; // increment BEFORE async work so double-taps are blocked
+
+      // Seek and play
+      shakeVideoEl.currentTime = startTime;
+      const playPromise = shakeVideoEl.play();
+
+      // timeupdate watcher — stops the segment at the right moment
+      function onTimeUpdate() {
+        if (shakeVideoEl.currentTime >= endTime - 0.04) {
+          shakeVideoEl.removeEventListener('timeupdate', onTimeUpdate);
+          shakeVideoEl.removeEventListener('ended', onEnded);
+          shakeVideoEl.pause();
+          finishSegment();
+        }
+      }
+
+      // Fallback: video ended naturally (last segment)
+      function onEnded() {
+        shakeVideoEl.removeEventListener('timeupdate', onTimeUpdate);
+        shakeVideoEl.removeEventListener('ended', onEnded);
+        finishSegment();
+      }
+
+      function finishSegment() {
+        doShake();
+        // Wait for shake to finish before floating photo in
+        setTimeout(() => {
+          floatInPhoto(segIndex);
+          // Unlock tap & show prompt after photo rise is well underway
+          setTimeout(() => {
+            segmentActive = false;
+            setMemoryPrompt();
+          }, 950);
+        }, 250);
+      }
+
+      shakeVideoEl.addEventListener('timeupdate', onTimeUpdate);
+      shakeVideoEl.addEventListener('ended',      onEnded, { once: true });
+    }
+
+    // ── finaleSection declared here so touchend closure can reference it ──
+    const finaleSection   = document.getElementById('finale');
+    const finaleHeading   = document.getElementById('finale-heading');
+    const finaleSub       = document.getElementById('finale-sub');
+    let confettiFired     = false;
+
+    // Attach tap listeners to the whole document (video is fullscreen)
+    document.addEventListener('click', (e) => {
+      // Don't fire taps in finale
+      if (finaleSection && finaleSection.contains(e.target)) return;
+      handleTap();
+    });
+    document.addEventListener('touchend', (e) => {
+      if (finaleSection && finaleSection.contains(e.target)) return;
+      if (tapLocked || currentTap >= TOTAL_TAPS) return;
+      e.preventDefault();
+      handleTap();
+    }, { passive: false });
+
+    /* ═══════════════════════════════════════════
+       INTERSECTION OBSERVER — activate sections
+    ═══════════════════════════════════════════ */
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+
+        // ── Memory section enters view ──
+        if (entry.target === memorySection && entry.isIntersecting) {
+          if (tapLocked) {
+            tapLocked = false;
+            // Swap videos: hide bloom, show shake
+            bloomVideoEl.style.opacity = '0';
+            shakeVideoEl.style.opacity  = '1';
+            shakeVideoEl.currentTime    = 0;
+            shakeVideoEl.pause();
+            // Make sure tia title stays visible over shake video
+            setMemoryPrompt();
+          }
+        }
+
+        // ── Memory section leaves view (scrolled past) ──
+        if (entry.target === memorySection && !entry.isIntersecting) {
+          // Hide memory tap prompt when fully out of memory zone
+          const rect = memorySection.getBoundingClientRect();
+          if (rect.bottom < 0) hideMemoryPrompt(); // scrolled past
+        }
+
+        // ── Finale section enters view ──
+        if (entry.target === finaleSection && entry.isIntersecting) {
+          // Return to white — hide the video layer
+          bloomVideoEl.style.opacity  = '0';
+          shakeVideoEl.style.opacity   = '0';
+          finaleHeading.classList.add('visible');
+          finaleSub.classList.add('visible');
+          if (!confettiFired) {
+            confettiFired = true;
+            launchConfetti();
+          }
+        }
+      });
+    }, { threshold: 0.15 });
+
+    sectionObserver.observe(memorySection);
+    sectionObserver.observe(finaleSection);
+
+    /* ═══════════════════════════════════════════
+       CONFETTI ENGINE
+    ═══════════════════════════════════════════ */
+    const canvas  = document.getElementById('confetti-canvas');
+    const ctx     = canvas.getContext('2d');
+    let   pieces  = [];
+    let   rafId   = null;
+
+    const CONFETTI_COLORS = ['#9b59b6', '#e056fd', '#ffffff', '#f3e5f5', '#d7a8f0'];
+
+    function resizeCanvas() {
+      canvas.width  = finaleSection.offsetWidth;
+      canvas.height = finaleSection.offsetHeight;
+    }
+
+    function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+    function createPiece() {
+      return {
+        x:       randomBetween(0, canvas.width),
+        y:       randomBetween(-canvas.height * 0.5, 0),
+        w:       randomBetween(6, 14),
+        h:       randomBetween(3, 8),
+        color:   CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        angle:   randomBetween(0, Math.PI * 2),
+        spin:    randomBetween(-0.08, 0.08),
+        vx:      randomBetween(-1.5, 1.5),
+        vy:      randomBetween(1.5, 4),
+        gravity: randomBetween(0.04, 0.10),
+        opacity: randomBetween(0.7, 1),
+      };
+    }
+
+    function launchConfetti() {
+      resizeCanvas();
+      pieces = [];
+      for (let i = 0; i < 180; i++) {
+        const p = createPiece();
+        // Stagger initial y so they don't all start at once
+        p.y = randomBetween(-canvas.height * 1.2, -10);
+        pieces.push(p);
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let stillAlive = false;
+
+      pieces.forEach(p => {
+        p.vy += p.gravity;
+        p.x  += p.vx;
+        p.y  += p.vy;
+        p.angle += p.spin;
+
+        if (p.y < canvas.height + 20) stillAlive = true;
+
+        ctx.save();
+        ctx.globalAlpha = p.opacity;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+
+      if (stillAlive) {
+        rafId = requestAnimationFrame(animateConfetti);
+      } else {
+        // Second wave
+        setTimeout(() => {
+          if (confettiFired) launchConfetti();
+        }, 1200);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (confettiFired) resizeCanvas();
+    });
+
+  })();
+  </script>
+</body>
+</html>
